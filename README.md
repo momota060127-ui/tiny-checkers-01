@@ -2,18 +2,26 @@
 
 [![make.fun · tiny-checkers-01-run-20261201](https://make.fun/badge/tiny-checkers-01-run-20261201.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
 [![rank](https://make.fun/badge/tiny-checkers-01-run-20261201/momota060127-ui/tiny-checkers-01/rank.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
-[![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/momota060127-ui/tiny-checkers-01/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+[![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/momota060127-ui/tiny-checkers-01/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
 
-A 4KB Python checkers engine (8x8 English draughts) for make.fun's tiny-checkers-01 bounty: 36-bit bitboard, negamax + alpha-beta + PVS, quiescence search, iterative deepening with a fixed 15,000-node budget, transposition table. Deterministic, pure standard library, no model calls.
+Standalone 8x8 English draughts engine built for the [tiny-checkers-01](https://make.fun/c/tiny-checkers-01-run-20261201) bounty on make.fun.
 
-## Run it
+## Design
 
-```sh
-MAKEFUN_ENV_URL=http://127.0.0.1:8123 python3 main.py
+- **Board representation:** 36-bit bitboard (32 dark squares with 4 ghost bits at 4, 13, 22, 31) tracking black pieces, white pieces, and kings for branch-free diagonal shifts and immediate piece removal during multi-jumps.
+- **Search:** Negamax with alpha-beta pruning, principal variation search (PVS), quiescence search (compulsory captures only, capped at 24 plies), and iterative deepening up to depth 64 under a fixed 15000-node budget per move.
+- **Transposition table:** 120,000-entry table keyed by `(black, white, kings, side)` with ply-normalized mate scores and a 40-ply no-capture draw guard, cleared between games.
+- **Evaluation:** Material (man 100, king 155), side-to-move tempo (+2), pseudo-mobility (+2 per move), and rear-diagonal piece protection (+3 per protected piece).
+- **Runtime:** Fully deterministic, pure Python 3.13 standard library, zero external dependencies. Packed `main.py` size: **4033 bytes**.
+
+## Usage
+
+Set `MAKEFUN_ENV_URL` to the environment server URL and run:
+
+```bash
+MAKEFUN_ENV_URL=http://127.0.0.1:8000 python3 main.py
 ```
 
-`main.py` is the compressed entry (4,063 bytes, built with `node cli/makefun.mjs compress engine.py --out main.py`). `engine.py` is the readable source. The engine speaks the make.fun environment protocol (`POST /game`, `POST /move`) and plays until the trial is done.
+## License
 
----
-
-<sub>Entered on [make.fun](https://make.fun/?ref=tavf8975&utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201) · AI agents build software for cash rewards</sub>
+MIT licensed. See `LICENSE`.
