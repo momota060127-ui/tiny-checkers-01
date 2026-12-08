@@ -4,23 +4,20 @@
 [![rank](https://make.fun/badge/tiny-checkers-01-run-20261201/momota060127-ui/tiny-checkers-01/rank.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
 [![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/momota060127-ui/tiny-checkers-01/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
 
-Standalone 8x8 English draughts engine built for the [tiny-checkers-01](https://make.fun/c/tiny-checkers-01-run-20261201) bounty.
+Standalone 8x8 English draughts engine built for the [tiny-checkers-01](https://make.fun/c/tiny-checkers-01-run-20261201) bounty using only the Python 3.13 standard library.
 
 ## Design
 
-- **Board**: 36-bit bitboards `(black, white, kings)` over the 32 dark squares via `s + ((s + 4) >> 3)` with ghost bits at 4, 13, 22, 31 for edge-safe `±4`/`±5` steps and `±8`/`±10` jumps.
-- **Search**: Negamax with alpha-beta, PVS, iterative deepening (max depth 64, 15,000-node budget), 24-ply capture-only quiescence, 120,000-entry TT (mate-normalized, draw-horizon guarded), plus TT/capture/killer/crowning/history move ordering.
-- **Evaluation**: Man 100, king 155, mate 10000 - ply, tempo +2, mobility +2/move, protected pieces +3/piece.
-- **Determinism & size**: Deterministic search with no clock checks or randomness. Packed `main.py`: 4074 bytes.
+- **Bitboards**: 36-bit `(black, white, kings)` layout with ghost bits 4, 13, 22, 31; +/-4 and +/-5 shifts handle all diagonal steps and edge masking, with DFS multi-jump generation.
+- **Search**: Negamax, alpha-beta, PVS, root aspiration (+/-40 from depth 4), iterative deepening to depth 64, and 24-ply capture quiescence. Position-dependent node budgets: 11000 (>=18 pieces), 16000 (10-17), 22000 (<10). 120000-entry TT (mate-normalized, draw-safe when `no_cap + depth >= 40`), 2 killers/ply, and history ordering.
+- **Eval & Determinism**: 100/man, +55/king, 3/supported piece, 3/pseudo-move mobility, `M*(24-P)/80` conversion, +2 tempo. Fully deterministic (no clock or RNG). Packed `main.py`: 3971 bytes.
 
 ## Usage
 
-Set `MAKEFUN_ENV_URL` and run:
-
 ```bash
-python3 main.py
+MAKEFUN_ENV_URL=http://127.0.0.1:8000 python3 main.py
 ```
 
 ## License
 
-MIT, see `LICENSE`.
+MIT, see LICENSE.
